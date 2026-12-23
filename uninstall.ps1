@@ -13,7 +13,11 @@
 
     Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name SsWin -ErrorAction SilentlyContinue
     foreach ($path in (Join-Path ([Environment]::GetFolderPath('Programs')) 'ss-win.lnk'), $dir) {
-        if (Test-Path $path) { Remove-Item $path -Recurse -Force }
+        # Windows can keep the app locked for a moment after it has stopped.
+        for ($attempt = 1; Test-Path $path; $attempt++) {
+            try { Remove-Item $path -Recurse -Force }
+            catch { if ($attempt -ge 50) { throw }; Start-Sleep -Milliseconds 100 }
+        }
     }
     Write-Host 'ss-win has been removed.'
 }

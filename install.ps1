@@ -21,7 +21,11 @@
         $running | Stop-Process -Force
         $running | Wait-Process -Timeout 10
     }
-    Move-Item $download $exe -Force
+    # Windows can keep the old file locked for a moment after the app has stopped.
+    for ($attempt = 1; ; $attempt++) {
+        try { Move-Item $download $exe -Force; break }
+        catch { if ($attempt -ge 50) { throw }; Start-Sleep -Milliseconds 100 }
+    }
 
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut(
         (Join-Path ([Environment]::GetFolderPath('Programs')) 'ss-win.lnk'))
