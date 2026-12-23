@@ -2,6 +2,10 @@
 
 A macOS-style floating screenshot thumbnail for Windows 11. Take a screenshot, then drag it straight into any app, with no editor to open and nothing to save first.
 
+| 1. Take a screenshot and a thumbnail appears | 2. Drag it into any app |
+| --- | --- |
+| ![A floating screenshot thumbnail at the bottom right, next to a bug report form with an empty attachment area](docs/thumbnail.png) | ![The same form after the drag, with the screenshot in its attachment area](docs/dropped.png) |
+
 ## Install
 
 Run this in PowerShell:
