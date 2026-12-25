@@ -4,7 +4,16 @@
 & {
     $ErrorActionPreference = 'Stop'
     $dir = Join-Path $env:LOCALAPPDATA 'Programs\ss-win'
+    $uninstaller = Join-Path $dir 'unins000.exe'
 
+    if (Test-Path $uninstaller) {
+        $process = Start-Process $uninstaller -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+        if ($process.ExitCode -ne 0) { throw "Uninstall failed with exit code $($process.ExitCode)." }
+        Write-Host 'ss-win has been removed.'
+        return
+    }
+
+    # Version 1.0.0 was installed without an uninstaller.
     $running = @(Get-Process SsWin -ErrorAction SilentlyContinue)
     if ($running) {
         $running | Stop-Process -Force

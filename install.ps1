@@ -6,32 +6,19 @@
     $ProgressPreference = 'SilentlyContinue' # the progress bar makes downloads very slow in PowerShell 5.1
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    $url = 'https://github.com/jetorbitdev/easy-screenshot-for-windows/releases/latest/download/SsWin.exe'
-    $dir = Join-Path $env:LOCALAPPDATA 'Programs\ss-win'
-    $exe = Join-Path $dir 'SsWin.exe'
-    $download = "$exe.download"
+    $url = 'https://github.com/jetorbitdev/easy-screenshot-for-windows/releases/latest/download/SsWin-Setup.exe'
+    $setup = Join-Path $env:TEMP "SsWin-Setup-$([guid]::NewGuid()).exe"
+    $exe = Join-Path $env:LOCALAPPDATA 'Programs\ss-win\SsWin.exe'
 
-    New-Item -ItemType Directory -Force $dir | Out-Null
-    Write-Host 'Downloading ss-win...'
-    Invoke-WebRequest $url -OutFile $download -UseBasicParsing
-
-    # Only one copy can run at a time, and a running copy locks its file.
-    $running = @(Get-Process SsWin -ErrorAction SilentlyContinue)
-    if ($running) {
-        $running | Stop-Process -Force
-        $running | Wait-Process -Timeout 10
+    try {
+        Write-Host 'Downloading ss-win...'
+        Invoke-WebRequest $url -OutFile $setup -UseBasicParsing
+        $process = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/MERGETASKS=!autostart' -Wait -PassThru
+        if ($process.ExitCode -ne 0) { throw "Setup failed with exit code $($process.ExitCode)." }
     }
-    # Windows can keep the old file locked for a moment after the app has stopped.
-    for ($attempt = 1; ; $attempt++) {
-        try { Move-Item $download $exe -Force; break }
-        catch { if ($attempt -ge 50) { throw }; Start-Sleep -Milliseconds 100 }
+    finally {
+        Remove-Item $setup -Force -ErrorAction SilentlyContinue
     }
-
-    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut(
-        (Join-Path ([Environment]::GetFolderPath('Programs')) 'ss-win.lnk'))
-    $shortcut.TargetPath = $exe
-    $shortcut.WorkingDirectory = $dir
-    $shortcut.Save()
 
     Start-Process $exe
     Write-Host "Installed to $exe"

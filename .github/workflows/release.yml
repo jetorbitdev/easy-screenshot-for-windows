@@ -24,8 +24,20 @@ jobs:
           -p:EnableCompressionInSingleFile=true
           -p:DebugType=none
           -p:Version="${GITHUB_REF_NAME#v}"
+      - name: Build installer
+        shell: bash
+        env:
+          INNO_VERSION: 6.7.3
+          INNO_SHA256: f780898e402ff80612cc8d9fcb8c6e02932bd1cb4c900ffdaa31f9341cfb49f4
+          MSYS_NO_PATHCONV: 1
+        run: |
+          curl -fsSL -o inno.zip "https://api.nuget.org/v3-flatcontainer/tools.innosetup/$INNO_VERSION/tools.innosetup.$INNO_VERSION.nupkg"
+          echo "$INNO_SHA256  inno.zip" | sha256sum -c
+          mkdir inno
+          /c/Windows/System32/tar.exe -xf inno.zip -C inno
+          inno/tools/ISCC.exe /Q "/DAppVersion=${GITHUB_REF_NAME#v}" installer.iss
       - name: Publish release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/SsWin.exe --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" release/SsWin-Setup.exe release/SsWin.exe --title "$GITHUB_REF_NAME" --generate-notes

@@ -8,15 +8,17 @@ A macOS-style floating screenshot thumbnail for Windows 11. Take a screenshot, t
 
 ## Install
 
-Run this in PowerShell:
+**Installer:** download [SsWin-Setup.exe](https://github.com/jetorbitdev/easy-screenshot-for-windows/releases/latest/download/SsWin-Setup.exe) and run it. It is not code-signed, so Windows SmartScreen may warn you. Choose **More info > Run anyway** to continue.
+
+**Or one command** in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/jetorbitdev/easy-screenshot-for-windows/main/install.ps1 | iex
 ```
 
-It installs for the current user only, needs no administrator rights or .NET runtime, and starts the app in the system tray. Run it again to update.
+Both install for the current user only and need no administrator rights or .NET runtime. Run either one again to update.
 
-To uninstall:
+To uninstall, use Windows **Settings > Apps > Installed apps**, or run:
 
 ```powershell
 irm https://raw.githubusercontent.com/jetorbitdev/easy-screenshot-for-windows/main/uninstall.ps1 | iex
@@ -41,7 +43,7 @@ The app's menus are in Indonesian. Right-click the tray icon for:
 | --- | --- |
 | Tampilkan screenshot terakhir | Show the latest screenshot again |
 | Buka folder screenshot | Open the screenshots folder |
-| Jalankan saat login | Start at login (off by default) |
+| Jalankan saat login | Start at login |
 | Atur notifikasi Snipping Tool… | Open Windows notification settings |
 | Keluar | Quit |
 
@@ -60,4 +62,4 @@ Requires the .NET 9 SDK. Quit the app from the tray first, then:
 dotnet publish -c Release -o dist
 ```
 
-Pushing a tag such as `v1.0.1` builds a self-contained executable and publishes it as a GitHub release, which is what the install command downloads.
+Pushing a tag such as `v1.0.1` builds the self-contained app and its installer (`installer.iss`, using Inno Setup) and publishes both as a GitHub release, which is what the install command downloads.
