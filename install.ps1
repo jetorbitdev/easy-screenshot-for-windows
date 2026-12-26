@@ -13,7 +13,7 @@
     try {
         Write-Host 'Downloading ss-win...'
         Invoke-WebRequest $url -OutFile $setup -UseBasicParsing
-        $process = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/MERGETASKS=!autostart' -Wait -PassThru
+        $process = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
         if ($process.ExitCode -ne 0) { throw "Setup failed with exit code $($process.ExitCode)." }
     }
     finally {
@@ -23,4 +23,7 @@
     Start-Process $exe
     Write-Host "Installed to $exe"
     Write-Host 'ss-win is running in the system tray. Take a screenshot with Win+Shift+S to try it.'
+    if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').SsWin) {
+        Write-Host 'It starts when you sign in. To change that, right-click the tray icon and use "Jalankan saat login".'
+    }
 }

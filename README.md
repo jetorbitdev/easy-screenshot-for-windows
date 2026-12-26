@@ -16,7 +16,7 @@ A macOS-style floating screenshot thumbnail for Windows 11. Take a screenshot, t
 irm https://raw.githubusercontent.com/jetorbitdev/easy-screenshot-for-windows/main/install.ps1 | iex
 ```
 
-Both install for the current user only and need no administrator rights or .NET runtime. Run either one again to update.
+Both install for the current user only and need no administrator rights or .NET runtime. Run either one again to update. A first install also sets ss-win to start when you sign in, which you can turn off in the installer or later from the tray menu. Updates keep your choice.
 
 To uninstall, use Windows **Settings > Apps > Installed apps**, or run:
 
